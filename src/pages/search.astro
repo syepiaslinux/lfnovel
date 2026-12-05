@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { novels } from '../data/novels.js';
-const index = novels.map((n) => ({ slug: n.slug, title: n.title, original: n.original, genres: n.genres, hue: n.hue, synopsis: n.synopsis }));
+const index = novels.map((n) => ({ slug: n.slug, title: n.title, original: n.original, genres: n.genres, hue: n.hue, cover: n.cover || '', synopsis: n.synopsis }));
 ---
 <Base title="Search" description="Search translated novels by English or Chinese title." noindex>
   <h1>Search</h1>
@@ -20,7 +20,7 @@ const index = novels.map((n) => ({ slug: n.slug, title: n.title, original: n.ori
       const t = q.value.trim().toLowerCase();
       const hits = t ? data.filter((n) => (n.title + ' ' + n.original + ' ' + n.genres.join(' ')).toLowerCase().includes(t)) : data;
       count.textContent = t ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : '';
-      out.innerHTML = hits.map((n) => `<li class="novel-card"><a href="/novels/${n.slug}/"><div class="cover" style="background:linear-gradient(160deg,hsl(${n.hue} 55% 38%),hsl(${(n.hue + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div></a><h3 class="title"><a href="/novels/${n.slug}/">${esc(n.title)}</a></h3></li>`).join('');
+      out.innerHTML = hits.map((n) => `<li class="novel-card"><a href="/novels/${n.slug}/">${n.cover ? `<div class="cover has-img"><img src="${esc(n.cover)}" alt="Cover ${esc(n.title)}" loading="lazy" /></div>` : `<div class="cover" style="background:linear-gradient(160deg,hsl(${n.hue} 55% 38%),hsl(${(n.hue + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div>`}</a><h3 class="title"><a href="/novels/${n.slug}/">${esc(n.title)}</a></h3></li>`).join('');
     }
     q.value = new URLSearchParams(location.search).get('q') || '';
     q.addEventListener('input', render); render();

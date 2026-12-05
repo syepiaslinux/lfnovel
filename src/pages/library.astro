@@ -19,7 +19,7 @@ import Base from '../layouts/Base.astro';
         : '<p class="sub">Nothing yet. Open a chapter and it will show up here.</p>';
       const b = read('ink:bookmarks', '[]');
       document.getElementById('bookmarks').innerHTML = b.length
-        ? b.map((n: any) => `<li class="novel-card"><a href="/novels/${esc(n.slug)}/"><div class="cover" style="background:linear-gradient(160deg,hsl(${Number(n.hue)} 55% 38%),hsl(${(Number(n.hue) + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div></a><h3 class="title"><a href="/novels/${esc(n.slug)}/">${esc(n.title)}</a></h3></li>`).join('')
+        ? b.map((n: any) => `<li class="novel-card"><a href="/novels/${esc(n.slug)}/">${n.cover ? `<div class="cover has-img"><img src="${esc(n.cover)}" alt="Cover ${esc(n.title)}" loading="lazy" /></div>` : `<div class="cover" style="background:linear-gradient(160deg,hsl(${Number(n.hue)} 55% 38%),hsl(${(Number(n.hue) + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div>`}</a><h3 class="title"><a href="/novels/${esc(n.slug)}/">${esc(n.title)}</a></h3></li>`).join('')
         : '<li class="sub">No bookmarks yet.</li>';
     }
     document.getElementById('export').addEventListener('click', () => {

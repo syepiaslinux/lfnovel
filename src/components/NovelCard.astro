@@ -4,10 +4,16 @@ const { novel } = Astro.props;
 ---
 <li class="novel-card">
   <a href={`/novels/${novel.slug}/`} tabindex="-1" aria-hidden="true">
-    <div class="cover" style={`background: linear-gradient(160deg, hsl(${novel.hue} 55% 38%), hsl(${(novel.hue + 40) % 360} 60% 18%))`}>
-      <span class="cjk" lang="zh">{novel.original}</span>
-      <span class="t">{chapterCount(novel)} chapters</span>
-    </div>
+    {novel.cover ? (
+      <div class="cover has-img">
+        <img src={novel.cover} alt={`Cover ${novel.title}`} width="300" height="450" loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <div class="cover" style={`background: linear-gradient(160deg, hsl(${novel.hue} 55% 38%), hsl(${(novel.hue + 40) % 360} 60% 18%))`}>
+        <span class="cjk" lang="zh">{novel.original}</span>
+        <span class="t">{chapterCount(novel)} chapters</span>
+      </div>
+    )}
   </a>
   <h3 class="title"><a href={`/novels/${novel.slug}/`}>{novel.title}</a></h3>
   <ul class="card-genres" aria-label="Genres">{novel.genres.slice(0, 2).map((g) => <li>{g}</li>)}</ul>

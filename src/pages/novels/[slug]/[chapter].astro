@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { novels } from '../../../data/novels.js';
 export function getStaticPaths() {
-  return novels.flatMap((novel) => novel.chapters.map((chapter, i) => ({ params: { slug: novel.slug, chapter: `chapter-${i + 1}` }, props: { novel, chapter, number: i + 1 } })));
+  return novels.flatMap((novel) => novel.chapters.map((chapter) => ({ params: { slug: novel.slug, chapter: `chapter-${chapter.number}` }, props: { novel, chapter, number: chapter.number } })));
 }
 const { novel, chapter, number } = Astro.props;
 const total = novel.chapters.length;
@@ -10,7 +10,7 @@ const base = `/novels/${novel.slug}`;
 const words = chapter.body.join(' ').split(/\s+/).length;
 const desc = chapter.body[0].slice(0, 150);
 ---
-<Base title={`${novel.title} Chapter ${number}: ${chapter.title}`.slice(0, 60)} description={desc}>
+<Base title={`${novel.title} Chapter ${number}: ${chapter.title}`.slice(0, 60)} description={desc} ogImage={novel.cover || '/og-default.svg'}>
   <div class="reader-progress" aria-hidden="true"><span data-progress></span></div>
   <article class="reader" data-reader data-slug={novel.slug} data-novel={novel.title} data-number={number} data-total={total} data-prev={number > 1 ? `${base}/chapter-${number - 1}/` : ''} data-next={number < total ? `${base}/chapter-${number + 1}/` : ''}>
     <header>
@@ -22,7 +22,7 @@ const desc = chapter.body[0].slice(0, 150);
       <a class="btn" href={number > 1 ? `${base}/chapter-${number - 1}/` : undefined} rel="prev" aria-disabled={number === 1}>← Prev</a>
       <label class="visually-hidden" for="chsel">Jump to chapter</label>
       <select id="chsel" data-chapter-select data-base={base}>
-        {novel.chapters.map((c, i) => <option value={`chapter-${i + 1}`} selected={i + 1 === number}>Chapter {i + 1}</option>)}
+        {novel.chapters.map((c) => <option value={`chapter-${c.number}`} selected={c.number === number}>Chapter {c.number}</option>)}
       </select>
       <a class="btn btn-primary" href={number < total ? `${base}/chapter-${number + 1}/` : undefined} rel="next" aria-disabled={number === total}>Next →</a>
     </nav>

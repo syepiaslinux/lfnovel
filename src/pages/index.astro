@@ -12,7 +12,13 @@ const updates = latestChapters().slice(0, 8);
   <section class="hero">
     <p class="sub">Featured</p>
     <div class="novel-head">
-      <a href={`/novels/${featured.slug}/`}><div class="cover" style={`background: linear-gradient(160deg, hsl(${featured.hue} 55% 38%), hsl(${(featured.hue + 40) % 360} 60% 18%))`}><span class="cjk" lang="zh">{featured.original}</span></div></a>
+      <a href={`/novels/${featured.slug}/`}>
+        {featured.cover ? (
+          <div class="cover has-img"><img src={featured.cover} alt={`Cover ${featured.title}`} width="400" height="600" loading="eager" fetchpriority="high" /></div>
+        ) : (
+          <div class="cover" style={`background: linear-gradient(160deg, hsl(${featured.hue} 55% 38%), hsl(${(featured.hue + 40) % 360} 60% 18%))`}><span class="cjk" lang="zh">{featured.original}</span></div>
+        )}
+      </a>
       <div>
         <ul class="card-genres">{featured.genres.map((g) => <li>{g}</li>)}</ul>
         <h2 style="font-size:2rem;margin:.4rem 0">{featured.title}</h2>
