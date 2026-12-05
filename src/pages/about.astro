@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config.js';
+---
+<Base title="About us" description={`About ${SITE.name}: free English translations of Chinese novels.`}>
+  <div class="prose">
+    <h1>About us</h1>
+    <p>{SITE.name} is a small, independent library of English translations of Chinese novels. Every published chapter is free to read, with no coins, subscriptions or accounts.</p>
+    <h2>Translations and rights</h2>
+    <p>We only publish translations of works that are in the public domain or that we are authorised to translate.</p>
+  </div>
+</Base>

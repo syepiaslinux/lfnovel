@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import { novels, allGenres, slugify } from '../../data/novels.js';
+---
+<Base title="Genres" description="Browse translated novels by genre.">
+  <h1>Browse by genre</h1>
+  <ul class="chip-list">
+    {allGenres.map((g) => <li><a class="chip" href={`/genres/${slugify(g)}/`}>{g}<span class="faint">{novels.filter((n) => n.genres.includes(g)).length}</span></a></li>)}
+  </ul>
+</Base>

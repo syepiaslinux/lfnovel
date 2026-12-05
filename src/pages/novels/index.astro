@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import NovelCard from '../../components/NovelCard.astro';
+import { novels } from '../../data/novels.js';
+---
+<Base title="All Novels" description="Browse every English translation of Chinese novels in our library.">
+  <h1>All novels</h1>
+  <ul class="novel-grid">{novels.map((n) => <NovelCard novel={n} />)}</ul>
+</Base>

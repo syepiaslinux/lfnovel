@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config.js';
+---
+<Base title="Contact" description={`How to contact ${SITE.name}.`}>
+  <div class="prose">
+    <h1>Contact</h1>
+    <p>Typo reports, questions and suggestions are all welcome.</p>
+    <p>E-mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <p>When reporting a problem, please include the novel title, the chapter number and a short description.</p>
+  </div>
+</Base>

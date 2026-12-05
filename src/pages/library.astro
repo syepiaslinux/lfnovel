@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="My Library" description="Your bookmarks and reading history, stored in this browser." noindex>
+  <h1>My library</h1>
+  <h2>Continue reading</h2>
+  <div id="history"></div>
+  <h2>Bookmarks</h2>
+  <ul class="novel-grid" id="bookmarks"></ul>
+  <p class="sub small">Your library is stored only in this browser.</p>
+  <div class="btn-row"><button class="btn" type="button" id="export">Export library</button><label class="btn">Import library<input type="file" id="import" accept="application/json" hidden /></label></div>
+  <script>
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
+    function draw() {
+      const h = Object.values(read('ink:history', '{}')).sort((a: any, b: any) => b.at - a.at);
+      document.getElementById('history').innerHTML = h.length
+        ? h.map((x: any) => `<a class="update-row" href="/novels/${esc(x.slug)}/chapter-${x.number}/"><strong>${esc(x.title)}</strong><span class="sub">Continue at chapter ${x.number}</span></a>`).join('')
+        : '<p class="sub">Nothing yet. Open a chapter and it will show up here.</p>';
+      const b = read('ink:bookmarks', '[]');
+      document.getElementById('bookmarks').innerHTML = b.length
+        ? b.map((n: any) => `<li class="novel-card"><a href="/novels/${esc(n.slug)}/"><div class="cover" style="background:linear-gradient(160deg,hsl(${Number(n.hue)} 55% 38%),hsl(${(Number(n.hue) + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div></a><h3 class="title"><a href="/novels/${esc(n.slug)}/">${esc(n.title)}</a></h3></li>`).join('')
+        : '<li class="sub">No bookmarks yet.</li>';
+    }
+    document.getElementById('export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ bookmarks: read('ink:bookmarks', '[]'), history: read('ink:history', '{}') })], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'library.json'; a.click();
+    });
+    document.getElementById('import').addEventListener('change', async (e: any) => {
+      try {
+        const d = JSON.parse(await e.target.files[0].text());
+        if (Array.isArray(d.bookmarks)) localStorage.setItem('ink:bookmarks', JSON.stringify(d.bookmarks));
+        if (d.history && typeof d.history === 'object') localStorage.setItem('ink:history', JSON.stringify(d.history));
+        draw();
+      } catch { alert('Invalid file.'); }
+    });
+    draw();
+  </script>
+</Base>

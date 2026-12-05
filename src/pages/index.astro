@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import NovelCard from '../components/NovelCard.astro';
+import { novels, latestChapters, chapterCount, allGenres, slugify } from '../data/novels.js';
+import { SITE } from '../config.js';
+const newest = [...novels].sort((a, b) => b.added.localeCompare(a.added));
+const featured = newest[0];
+const updates = latestChapters().slice(0, 8);
+---
+<Base>
+  <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
+  <section class="hero">
+    <p class="sub">Featured</p>
+    <div class="novel-head">
+      <a href={`/novels/${featured.slug}/`}><div class="cover" style={`background: linear-gradient(160deg, hsl(${featured.hue} 55% 38%), hsl(${(featured.hue + 40) % 360} 60% 18%))`}><span class="cjk" lang="zh">{featured.original}</span></div></a>
+      <div>
+        <ul class="card-genres">{featured.genres.map((g) => <li>{g}</li>)}</ul>
+        <h2 style="font-size:2rem;margin:.4rem 0">{featured.title}</h2>
+        <p><span class="badge" data-status={featured.status}>{featured.status === 'completed' ? 'Completed' : 'Ongoing'}</span> <span class="sub">{chapterCount(featured)} chapters</span></p>
+        <p>{featured.synopsis}</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={`/novels/${featured.slug}/chapter-1/`}>Read now</a>
+          <a class="btn" href={`/novels/${featured.slug}/`}>Details</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section panel" id="continue-box" hidden aria-labelledby="cont-h">
+    <div class="section-head"><h2 id="cont-h" style="margin:0">Continue reading</h2><a href="/library/">My library →</a></div>
+    <div id="continue-list"></div>
+  </section>
+
+  <section class="section" aria-labelledby="new-h">
+    <div class="section-head"><h2 id="new-h">New novels</h2><a href="/novels/">Browse all →</a></div>
+    <ul class="novel-grid">{newest.map((n) => <NovelCard novel={n} />)}</ul>
+  </section>
+
+  <section class="section" aria-labelledby="up-h">
+    <div class="section-head"><h2 id="up-h">Recently updated</h2><a href="/latest-updates/">View all →</a></div>
+    {updates.map((u) => (
+      <a class="update-row" href={`/novels/${u.novel.slug}/chapter-${u.number}/`}>
+        <span><strong>{u.novel.title}</strong> · Chapter {u.number}: {u.title}</span><time datetime={u.date} class="sub">{u.date}</time>
+      </a>
+    ))}
+  </section>
+  <section class="section" aria-labelledby="gen-h">
+    <div class="section-head"><h2 id="gen-h">Browse by genre</h2><a href="/genres/">All genres →</a></div>
+    <ul class="chip-list">
+      {allGenres.map((g) => <li><a class="chip" href={`/genres/${slugify(g)}/`}>{g}<span class="faint">{novels.filter((n) => n.genres.includes(g)).length}</span></a></li>)}
+    </ul>
+  </section>
+
+  <script>
+    try {
+      const h = Object.values(JSON.parse(localStorage.getItem('ink:history') || '{}')).sort((a: any, b: any) => b.at - a.at).slice(0, 4);
+      if (h.length) {
+        const esc = (s: any) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] || c));
+        document.getElementById('continue-list').innerHTML = h.map((x: any) => `<a class="update-row" href="/novels/${esc(x.slug)}/chapter-${Number(x.number)}/"><strong>${esc(x.title)}</strong><span class="sub">Chapter ${Number(x.number)}</span></a>`).join('');
+        document.getElementById('continue-box').hidden = false;
+      }
+    } catch {}
+  </script>
+</Base>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { novels } from '../data/novels.js';
+const index = novels.map((n) => ({ slug: n.slug, title: n.title, original: n.original, genres: n.genres, hue: n.hue, synopsis: n.synopsis }));
+---
+<Base title="Search" description="Search translated novels by English or Chinese title." noindex>
+  <h1>Search</h1>
+  <form role="search" onsubmit="return false"><label class="visually-hidden" for="q">Search novels</label>
+    <input class="search-big" id="q" type="search" placeholder="Search by English or Chinese title…" autocomplete="off" maxlength="80" /></form>
+  <p class="sub" id="count"></p>
+  <ul class="novel-grid" id="results"></ul>
+  <script type="application/json" id="idx" set:html={JSON.stringify(index)} />
+  <script>
+    const data = JSON.parse(document.getElementById('idx').textContent);
+    const q = document.getElementById('q') as HTMLInputElement;
+    const out = document.getElementById('results');
+    const count = document.getElementById('count');
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function render() {
+      const t = q.value.trim().toLowerCase();
+      const hits = t ? data.filter((n) => (n.title + ' ' + n.original + ' ' + n.genres.join(' ')).toLowerCase().includes(t)) : data;
+      count.textContent = t ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : '';
+      out.innerHTML = hits.map((n) => `<li class="novel-card"><a href="/novels/${n.slug}/"><div class="cover" style="background:linear-gradient(160deg,hsl(${n.hue} 55% 38%),hsl(${(n.hue + 40) % 360} 60% 18%))"><span class="cjk" lang="zh">${esc(n.original)}</span></div></a><h3 class="title"><a href="/novels/${n.slug}/">${esc(n.title)}</a></h3></li>`).join('');
+    }
+    q.value = new URLSearchParams(location.search).get('q') || '';
+    q.addEventListener('input', render); render();
+  </script>
+</Base>

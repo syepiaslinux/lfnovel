@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config.js';
+const { title, description = SITE.description, noindex = false, ogImage = '/og-default.svg' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const path = Astro.url.pathname;
+const nav = [
+  ['/novels/', 'Novels'], ['/latest-updates/', 'Latest'], ['/genres/', 'Genres'], ['/completed/', 'Completed'], ['/library/', 'My Library'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#f6f3ec" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, SITE.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try {
+        var p = JSON.parse(localStorage.getItem('ink:prefs') || '{}'), d = document.documentElement;
+        if (p.theme) d.setAttribute('data-theme', p.theme);
+        if (p.font) d.setAttribute('data-font', p.font);
+        if (p.size) d.style.setProperty('--reader-size', p.size + 'px');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href="/" aria-label={`${SITE.name} — home`}><span class="brand-seal" aria-hidden="true">墨</span><span>{SITE.name}</span></a>
+        <nav class="nav" aria-label="Main">
+          {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <span class="spacer"></span>
+        <form class="header-search" action="/search/" method="get" role="search">
+          <label class="visually-hidden" for="hdr-q">Search novels</label>
+          <input id="hdr-q" type="search" name="q" placeholder="Search titles…" maxlength="80" autocomplete="off" />
+        </form>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">◐</button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">☰</button>
+      </div>
+      <div id="mobile-nav" class="mobile-nav container">
+        <nav aria-label="Mobile">
+          <a href="/">Home</a>
+          {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+          <a href="/search/">Search</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1" class="container"><slot /></main>
+    <footer class="site-footer">
+      <div class="container cols">
+        <div>
+          <a class="brand" href="/"><span class="brand-seal" aria-hidden="true">墨</span><span>{SITE.name}</span></a>
+          <p class="small">{SITE.description}</p>
+        </div>
+        <div><h2>Read</h2><ul>
+          <li><a href="/novels/">All novels</a></li><li><a href="/latest-updates/">Latest updates</a></li>
+          <li><a href="/genres/">Genres</a></li><li><a href="/completed/">Completed</a></li><li><a href="/library/">My library</a></li></ul></div>
+        <div><h2>About</h2><ul>
+          <li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+        <div><h2>Legal</h2><ul>
+          <li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+      </div>
+      <div class="container legal">
+        <span>© {new Date().getFullYear()} {SITE.name}. Translations are published with permission or for works in the public domain.</span>
+        <span>Original works belong to their respective authors.</span>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const prefs = () => { try { return JSON.parse(localStorage.getItem('ink:prefs') || '{}'); } catch { return {}; } };
+      const save = (p) => localStorage.setItem('ink:prefs', JSON.stringify(p));
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const dark = root.getAttribute('data-theme') === 'dark' || (!root.hasAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+        const next = dark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next); save({ ...prefs(), theme: next });
+      });
+      const btn = document.querySelector('[data-menu-toggle]');
+      btn?.addEventListener('click', () => {
+        const open = document.getElementById('mobile-nav').classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    </script>
+  </body>
+</html>

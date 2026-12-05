@@ -1,0 +1,76 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { novels } from '../../../data/novels.js';
+export function getStaticPaths() {
+  return novels.flatMap((novel) => novel.chapters.map((chapter, i) => ({ params: { slug: novel.slug, chapter: `chapter-${i + 1}` }, props: { novel, chapter, number: i + 1 } })));
+}
+const { novel, chapter, number } = Astro.props;
+const total = novel.chapters.length;
+const base = `/novels/${novel.slug}`;
+const words = chapter.body.join(' ').split(/\s+/).length;
+const desc = chapter.body[0].slice(0, 150);
+---
+<Base title={`${novel.title} Chapter ${number}: ${chapter.title}`.slice(0, 60)} description={desc}>
+  <div class="reader-progress" aria-hidden="true"><span data-progress></span></div>
+  <article class="reader" data-reader data-slug={novel.slug} data-novel={novel.title} data-number={number} data-total={total} data-prev={number > 1 ? `${base}/chapter-${number - 1}/` : ''} data-next={number < total ? `${base}/chapter-${number + 1}/` : ''}>
+    <header>
+      <p class="crumbs"><a href={`${base}/`}>{novel.title}</a> · Chapter {number} of {total}</p>
+      <h1>{chapter.title}</h1>
+      <p class="sub small"><time datetime={chapter.date}>{chapter.date}</time> · {words} words</p>
+    </header>
+    <nav class="reader-nav" aria-label="Chapter navigation">
+      <a class="btn" href={number > 1 ? `${base}/chapter-${number - 1}/` : undefined} rel="prev" aria-disabled={number === 1}>← Prev</a>
+      <label class="visually-hidden" for="chsel">Jump to chapter</label>
+      <select id="chsel" data-chapter-select data-base={base}>
+        {novel.chapters.map((c, i) => <option value={`chapter-${i + 1}`} selected={i + 1 === number}>Chapter {i + 1}</option>)}
+      </select>
+      <a class="btn btn-primary" href={number < total ? `${base}/chapter-${number + 1}/` : undefined} rel="next" aria-disabled={number === total}>Next →</a>
+    </nav>
+    <div class="chapter-content">{chapter.body.map((p) => <p>{p}</p>)}</div>
+    <nav class="reader-nav" aria-label="Chapter navigation bottom">
+      <a class="btn" href={number > 1 ? `${base}/chapter-${number - 1}/` : undefined} aria-disabled={number === 1}>← Prev</a>
+      <a class="btn" href={`${base}/#chapters`}>Chapters</a>
+      <a class="btn btn-primary" href={number < total ? `${base}/chapter-${number + 1}/` : undefined} aria-disabled={number === total}>Next →</a>
+    </nav>
+  </article>
+  <div class="reader-tools">
+    <button class="icon-btn" type="button" data-size="-1" aria-label="Smaller text">A−</button>
+    <button class="icon-btn" type="button" data-size="1" aria-label="Larger text">A+</button>
+    <button class="icon-btn" type="button" data-font aria-label="Toggle serif or sans-serif font">Aa</button>
+    <button class="icon-btn" type="button" data-sepia aria-label="Toggle sepia theme">☀</button>
+  </div>
+  <script>
+    const r = document.querySelector('[data-reader]');
+    if (r) {
+      const { slug, novel, number } = r.dataset;
+      const prefs = () => { try { return JSON.parse(localStorage.getItem('ink:prefs') || '{}'); } catch { return {}; } };
+      const save = (p) => localStorage.setItem('ink:prefs', JSON.stringify(p));
+      try {
+        const h = JSON.parse(localStorage.getItem('ink:history') || '{}');
+        h[slug] = { slug, title: novel, number: Number(number), at: Date.now() };
+        localStorage.setItem('ink:history', JSON.stringify(h));
+      } catch {}
+      const bar = document.querySelector('[data-progress]');
+      const upd = () => { const m = document.documentElement.scrollHeight - innerHeight; if (bar) bar.style.width = (m > 0 ? (scrollY / m) * 100 : 0) + '%'; };
+      addEventListener('scroll', upd, { passive: true }); upd();
+      document.querySelector('[data-chapter-select]')?.addEventListener('change', (e) => { location.href = `${e.target.dataset.base}/${e.target.value}/`; });
+      addEventListener('keydown', (e) => {
+        if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+        if (e.key === 'ArrowLeft' && r.dataset.prev) location.href = r.dataset.prev;
+        if (e.key === 'ArrowRight' && r.dataset.next) location.href = r.dataset.next;
+      });
+      document.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => {
+        const p = prefs(); const s = Math.min(30, Math.max(14, (p.size || 19) + Number(b.dataset.size) * 2));
+        document.documentElement.style.setProperty('--reader-size', s + 'px'); save({ ...p, size: s });
+      }));
+      document.querySelector('[data-font]')?.addEventListener('click', () => {
+        const p = prefs(); const f = p.font === 'sans' ? 'serif' : 'sans';
+        document.documentElement.setAttribute('data-font', f); save({ ...p, font: f });
+      });
+      document.querySelector('[data-sepia]')?.addEventListener('click', () => {
+        const p = prefs(); const t = p.theme === 'sepia' ? 'light' : 'sepia';
+        document.documentElement.setAttribute('data-theme', t); save({ ...p, theme: t });
+      });
+    }
+  </script>
+</Base>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import NovelCard from '../components/NovelCard.astro';
+import { novels } from '../data/novels.js';
+const done = novels.filter((n) => n.status === 'completed');
+---
+<Base title="Completed Translations" description="Read complete translations from the first chapter to the last.">
+  <h1>Completed translations</h1>
+  {done.length ? <ul class="novel-grid">{done.map((n) => <NovelCard novel={n} />)}</ul> : <p class="sub">No completed novels yet.</p>}
+</Base>

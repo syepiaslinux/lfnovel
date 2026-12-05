@@ -1,0 +1,47 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { novels, chapterCount, slugify } from '../../../data/novels.js';
+export function getStaticPaths() { return novels.map((novel) => ({ params: { slug: novel.slug }, props: { novel } })); }
+const { novel } = Astro.props;
+const n = chapterCount(novel);
+const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.title, alternateName: novel.original, inLanguage: 'en', genre: novel.genres, description: novel.synopsis };
+---
+<Base title={`${novel.title} — Read Free`} description={`Read ${novel.title} (${novel.original}) in English for free. ${novel.synopsis}`.slice(0, 155)}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <p class="crumbs"><a href="/">Home</a> / <a href="/novels/">Novels</a> / {novel.title}</p>
+  <div class="novel-head">
+    <div class="cover" style={`background: linear-gradient(160deg, hsl(${novel.hue} 55% 38%), hsl(${(novel.hue + 40) % 360} 60% 18%))`}><span class="cjk" lang="zh">{novel.original}</span></div>
+    <div>
+      <h1 style="margin-top:0">{novel.title}</h1>
+      <p lang="zh" class="sub">{novel.original}</p>
+      <p><span class="badge" data-status={novel.status}>{novel.status === 'completed' ? 'Completed' : 'Ongoing'}</span> <span class="sub">{n} chapters</span></p>
+      <ul class="chip-list">{novel.genres.map((g) => <li><a class="chip" href={`/genres/${slugify(g)}/`}>{g}</a></li>)}</ul>
+      <p>{novel.synopsis}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={`/novels/${novel.slug}/chapter-1/`}>Start reading</a>
+        <a class="btn" href={`/novels/${novel.slug}/chapter-${n}/`}>Latest: Chapter {n}</a>
+        <button class="btn" type="button" data-bookmark data-slug={novel.slug} data-title={novel.title} data-original={novel.original} data-hue={novel.hue}>☆ Bookmark</button>
+      </div>
+    </div>
+  </div>
+  <h2 id="chapters">Chapters</h2>
+  <ol class="chapter-list">
+    {novel.chapters.map((c, i) => (
+      <li><a href={`/novels/${novel.slug}/chapter-${i + 1}/`}><span>Chapter {i + 1}: {c.title}</span><time datetime={c.date} class="sub">{c.date}</time></a></li>
+    ))}
+  </ol>
+  <script>
+    const b = document.querySelector('[data-bookmark]');
+    if (b) {
+      const key = 'ink:bookmarks';
+      const get = () => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+      const paint = () => { b.textContent = get().some((x) => x.slug === b.dataset.slug) ? '★ Bookmarked' : '☆ Bookmark'; };
+      b.addEventListener('click', () => {
+        let list = get();
+        list = list.some((x) => x.slug === b.dataset.slug) ? list.filter((x) => x.slug !== b.dataset.slug) : [...list, { slug: b.dataset.slug, title: b.dataset.title, original: b.dataset.original, hue: b.dataset.hue }];
+        localStorage.setItem(key, JSON.stringify(list)); paint();
+      });
+      paint();
+    }
+  </script>
+</Base>

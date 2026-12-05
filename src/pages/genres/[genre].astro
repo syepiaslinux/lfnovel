@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import NovelCard from '../../components/NovelCard.astro';
+import { novels, allGenres, slugify } from '../../data/novels.js';
+export function getStaticPaths() { return allGenres.map((g) => ({ params: { genre: slugify(g) }, props: { g } })); }
+const { g } = Astro.props;
+const list = novels.filter((n) => n.genres.includes(g));
+---
+<Base title={`${g} Novels`} description={`English translations of Chinese ${g.toLowerCase()} novels.`}>
+  <p class="crumbs"><a href="/genres/">Genres</a> / {g}</p>
+  <h1>{g}</h1>
+  <ul class="novel-grid">{list.map((n) => <NovelCard novel={n} />)}</ul>
+</Base>
