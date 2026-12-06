@@ -4,9 +4,9 @@ import { novels, chapterCount, slugify } from '../../../data/novels.js';
 export function getStaticPaths() { return novels.map((novel) => ({ params: { slug: novel.slug }, props: { novel } })); }
 const { novel } = Astro.props;
 const n = chapterCount(novel);
-const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.title, alternateName: novel.original, inLanguage: 'en', genre: novel.genres, description: novel.synopsis };
+const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.title, alternateName: novel.original, inLanguage: 'id', genre: novel.genres, description: novel.synopsis };
 ---
-<Base title={`${novel.title} — Read Free`} description={`Read ${novel.title} (${novel.original}) for free. ${novel.synopsis}`.slice(0, 155)} ogImage={novel.cover || '/og-default.png'}>
+<Base title={`${novel.title} — Read Free`} description={`Read ${novel.title} (${novel.original}) in Indonesian for free. ${novel.synopsis}`.slice(0, 155)} ogImage={novel.cover || '/og-default.png'}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <p class="crumbs"><a href="/">Home</a> / <a href="/novels/">Novels</a> / {novel.title}</p>
   <div class="novel-head">

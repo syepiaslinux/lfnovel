@@ -72,8 +72,7 @@ const desc = chapter.body[0].slice(0, 150);
           sel.innerHTML = '';
           sel.appendChild(frag);
         };
-        sel.addEventListener('pointerdown', fill, { once: true });
-        sel.addEventListener('focus', fill, { once: true });
+        setTimeout(fill, 0);
         sel.addEventListener('change', (e: any) => { location.href = `${e.target.dataset.base}/${e.target.value}/`; });
       }
       addEventListener('keydown', (e) => {

@@ -72,13 +72,13 @@ h1, h2, h3 { font-family: var(--font-read); line-height: 1.25; }
 .update-row { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .crumbs { font-size: .875rem; color: var(--muted); margin-bottom: 1rem; } .crumbs a { text-decoration: none; }
 
-.reader { max-width: var(--reader-width); margin-inline: auto; }
+.reader { max-width: var(--reader-width); margin-inline: auto; padding-bottom: 4.5rem; }
 .reader h1 { font-size: 1.6rem; margin-bottom: .3rem; }
 .reader-nav { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin: 1.2rem 0; }
 .chapter-content { font-family: var(--font-read); font-size: var(--reader-size); line-height: var(--reader-leading); }
 .chapter-content p { margin: 0 0 1.1em; }
 .reader-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20; } .reader-progress span { display: block; height: 100%; width: 0; background: var(--accent); }
-.reader-tools { position: fixed; right: 1rem; bottom: 1rem; display: flex; gap: .4rem; }
+.reader-tools { position: fixed; right: 1rem; bottom: 1rem; z-index: 15; display: flex; gap: .35rem; padding: .35rem; border-radius: 12px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); box-shadow: 0 4px 16px #0002; backdrop-filter: blur(8px); }
 .reader-tools button { background: var(--surface); }
 select { padding: .45rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; max-width: 50vw; }
 .site-footer { border-top: 1px solid var(--line); padding: 2rem 0; background: var(--surface); }
