@@ -14,7 +14,7 @@ const catalog = [
     title: 'Who Would Fall in Love After Being Reborn?',
     original: '都重生了谁谈恋爱啊',
     author: 'Cuo Na Er Le (错哪儿了)',
-    status: 'ongoing',
+    status: 'completed',
     genres: ['Comedy', 'Romance', 'Slice of Life', 'Rebirth'],
     cover: '/covers/who-would-fall-in-love-after-being-reborn.jpg',
     hue: 340,
