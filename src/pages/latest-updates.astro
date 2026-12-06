@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { latestChapters } from '../data/novels.js';
-const items = latestChapters();
+const items = latestChapters().slice(0, 50);
 ---
-<Base title="Latest Updates" description="The newest translated chapters across the library.">
+<Base title="Latest Updates" description="The 50 newest translated chapters across the library.">
   <h1>Latest updates</h1>
+  <p class="sub small">Showing the 50 most recent chapters.</p>
   {items.map((u) => (
     <a class="update-row" href={`/novels/${u.novel.slug}/chapter-${u.number}/`}>
       <span><strong>{u.novel.title}</strong> · Chapter {u.number}: {u.title}</span><time datetime={u.date} class="sub">{u.date}</time>

@@ -1,7 +1,7 @@
 :root {
   --bg: #f6f3ec; --surface: #fffdf8; --text: #26221c; --muted: #6b6558; --line: #e2dccd;
   --accent: #9a3b2e; --accent-text: #fff; --radius: 10px;
-  --reader-size: 19px; --reader-leading: 1.8;
+  --reader-size: 19px; --reader-leading: 1.8; --reader-width: 42rem;
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-read: Georgia, 'Times New Roman', serif;
 }
@@ -11,6 +11,8 @@
   :root:not([data-theme]) { --bg: #16140f; --surface: #1f1c16; --text: #e8e2d4; --muted: #a39b88; --line: #34301f; --accent: #e07a5f; --accent-text: #16140f; }
 }
 :root[data-font='sans'] { --font-read: var(--font-ui); }
+:root[data-width='narrow'] { --reader-width: 34rem; }
+:root[data-width='wide'] { --reader-width: 54rem; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font-ui); }
@@ -70,7 +72,7 @@ h1, h2, h3 { font-family: var(--font-read); line-height: 1.25; }
 .update-row { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .crumbs { font-size: .875rem; color: var(--muted); margin-bottom: 1rem; } .crumbs a { text-decoration: none; }
 
-.reader { max-width: 42rem; margin-inline: auto; }
+.reader { max-width: var(--reader-width); margin-inline: auto; }
 .reader h1 { font-size: 1.6rem; margin-bottom: .3rem; }
 .reader-nav { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin: 1.2rem 0; }
 .chapter-content { font-family: var(--font-read); font-size: var(--reader-size); line-height: var(--reader-leading); }
@@ -85,3 +87,5 @@ select { padding: .45rem; border-radius: 8px; border: 1px solid var(--line); bac
 .legal { margin-top: 1.5rem; display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: var(--muted); }
 .search-big { width: 100%; padding: .7rem 1rem; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); }
 .prose { max-width: 42rem; } .prose h2 { margin-top: 2rem; }
+.chapter-controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin: .8rem 0; }
+.chapter-controls input { flex: 1; min-width: 180px; padding: .5rem .8rem; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }

@@ -6,7 +6,7 @@ const { novel } = Astro.props;
 const n = chapterCount(novel);
 const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.title, alternateName: novel.original, inLanguage: 'en', genre: novel.genres, description: novel.synopsis };
 ---
-<Base title={`${novel.title} — Read Free`} description={`Baca ${novel.title} (${novel.original}) Bahasa Indonesia gratis. ${novel.synopsis}`.slice(0, 155)} ogImage={novel.cover || '/og-default.svg'}>
+<Base title={`${novel.title} — Read Free`} description={`Read ${novel.title} (${novel.original}) for free. ${novel.synopsis}`.slice(0, 155)} ogImage={novel.cover || '/og-default.png'}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <p class="crumbs"><a href="/">Home</a> / <a href="/novels/">Novels</a> / {novel.title}</p>
   <div class="novel-head">
@@ -28,10 +28,15 @@ const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.titl
       </div>
     </div>
   </div>
-  <h2 id="chapters">Chapters</h2>
-  <ol class="chapter-list">
+  <h2 id="chapters">Chapters ({n})</h2>
+  <div class="chapter-controls">
+    <label class="visually-hidden" for="ch-filter">Filter chapters</label>
+    <input id="ch-filter" type="search" placeholder="Filter by chapter number or title…" autocomplete="off" />
+    <button class="btn" type="button" id="ch-sort" data-order="asc">Oldest first ↕</button>
+  </div>
+  <ol class="chapter-list" id="ch-list">
     {novel.chapters.map((c) => (
-      <li><a href={`/novels/${novel.slug}/chapter-${c.number}/`}><span>Chapter {c.number}: {c.title}</span><time datetime={c.date} class="sub">{c.date}</time></a></li>
+      <li data-num={c.number} data-q={`${c.number} ${c.title.toLowerCase()}`}><a href={`/novels/${novel.slug}/chapter-${c.number}/`}><span>Chapter {c.number}: {c.title}</span><time datetime={c.date} class="sub">{c.date}</time></a></li>
     ))}
   </ol>
   <script>
@@ -46,6 +51,25 @@ const ld = { '@context': 'https://schema.org', '@type': 'Book', name: novel.titl
         localStorage.setItem(key, JSON.stringify(list)); paint();
       });
       paint();
+    }
+    const listEl = document.getElementById('ch-list');
+    const filterEl = document.getElementById('ch-filter') as HTMLInputElement | null;
+    const sortBtn = document.getElementById('ch-sort');
+    if (listEl && filterEl && sortBtn) {
+      const items = Array.from(listEl.children) as HTMLElement[];
+      filterEl.addEventListener('input', () => {
+        const q = filterEl.value.trim().toLowerCase();
+        for (const li of items) li.hidden = !!q && !(li.dataset.q || '').includes(q);
+      });
+      sortBtn.addEventListener('click', () => {
+        const next = sortBtn.dataset.order === 'asc' ? 'desc' : 'asc';
+        sortBtn.dataset.order = next;
+        sortBtn.textContent = next === 'asc' ? 'Oldest first ↕' : 'Newest first ↕';
+        items.reverse();
+        const frag = document.createDocumentFragment();
+        for (const li of items) frag.appendChild(li);
+        listEl.appendChild(frag);
+      });
     }
   </script>
 </Base>

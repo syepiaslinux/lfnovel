@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../config.js';
-const { title, description = SITE.description, noindex = false, ogImage = '/og-default.svg' } = Astro.props;
+const { title, description = SITE.description, noindex = false, ogImage = '/og-default.png' } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const path = Astro.url.pathname;
@@ -20,6 +20,7 @@ const nav = [
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#f6f3ec" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — latest chapters`} href="/rss.xml" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title ?? SITE.name} />
@@ -32,7 +33,9 @@ const nav = [
         var p = JSON.parse(localStorage.getItem('ink:prefs') || '{}'), d = document.documentElement;
         if (p.theme) d.setAttribute('data-theme', p.theme);
         if (p.font) d.setAttribute('data-font', p.font);
+        if (p.width) d.setAttribute('data-width', p.width);
         if (p.size) d.style.setProperty('--reader-size', p.size + 'px');
+        if (p.leading) d.style.setProperty('--reader-leading', String(p.leading));
       } catch (e) {}
     </script>
   </head>
@@ -71,7 +74,7 @@ const nav = [
           <li><a href="/novels/">All novels</a></li><li><a href="/latest-updates/">Latest updates</a></li>
           <li><a href="/genres/">Genres</a></li><li><a href="/completed/">Completed</a></li><li><a href="/library/">My library</a></li></ul></div>
         <div><h2>About</h2><ul>
-          <li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+          <li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/rss.xml">RSS feed</a></li></ul></div>
         <div><h2>Legal</h2><ul>
           <li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
       </div>

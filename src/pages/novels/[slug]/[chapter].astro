@@ -10,7 +10,7 @@ const base = `/novels/${novel.slug}`;
 const words = chapter.body.join(' ').split(/\s+/).length;
 const desc = chapter.body[0].slice(0, 150);
 ---
-<Base title={`${novel.title} Chapter ${number}: ${chapter.title}`.slice(0, 60)} description={desc} ogImage={novel.cover || '/og-default.svg'}>
+<Base title={`${novel.title} Chapter ${number}: ${chapter.title}`.slice(0, 60)} description={desc} ogImage={novel.cover || '/og-default.png'}>
   <div class="reader-progress" aria-hidden="true"><span data-progress></span></div>
   <article class="reader" data-reader data-slug={novel.slug} data-novel={novel.title} data-number={number} data-total={total} data-prev={number > 1 ? `${base}/chapter-${number - 1}/` : ''} data-next={number < total ? `${base}/chapter-${number + 1}/` : ''}>
     <header>
@@ -21,8 +21,8 @@ const desc = chapter.body[0].slice(0, 150);
     <nav class="reader-nav" aria-label="Chapter navigation">
       <a class="btn" href={number > 1 ? `${base}/chapter-${number - 1}/` : undefined} rel="prev" aria-disabled={number === 1}>← Prev</a>
       <label class="visually-hidden" for="chsel">Jump to chapter</label>
-      <select id="chsel" data-chapter-select data-base={base}>
-        {novel.chapters.map((c) => <option value={`chapter-${c.number}`} selected={c.number === number}>Chapter {c.number}</option>)}
+      <select id="chsel" data-chapter-select data-base={base} data-current={number} data-total={total}>
+        <option value={`chapter-${number}`} selected>Chapter {number} of {total}</option>
       </select>
       <a class="btn btn-primary" href={number < total ? `${base}/chapter-${number + 1}/` : undefined} rel="next" aria-disabled={number === total}>Next →</a>
     </nav>
@@ -36,6 +36,8 @@ const desc = chapter.body[0].slice(0, 150);
   <div class="reader-tools">
     <button class="icon-btn" type="button" data-size="-1" aria-label="Smaller text">A−</button>
     <button class="icon-btn" type="button" data-size="1" aria-label="Larger text">A+</button>
+    <button class="icon-btn" type="button" data-leading aria-label="Toggle line spacing">≡</button>
+    <button class="icon-btn" type="button" data-width aria-label="Toggle page width">↔</button>
     <button class="icon-btn" type="button" data-font aria-label="Toggle serif or sans-serif font">Aa</button>
     <button class="icon-btn" type="button" data-sepia aria-label="Toggle sepia theme">☀</button>
   </div>
@@ -53,16 +55,48 @@ const desc = chapter.body[0].slice(0, 150);
       const bar = document.querySelector('[data-progress]');
       const upd = () => { const m = document.documentElement.scrollHeight - innerHeight; if (bar) bar.style.width = (m > 0 ? (scrollY / m) * 100 : 0) + '%'; };
       addEventListener('scroll', upd, { passive: true }); upd();
-      document.querySelector('[data-chapter-select]')?.addEventListener('change', (e) => { location.href = `${e.target.dataset.base}/${e.target.value}/`; });
+      const sel = document.querySelector('[data-chapter-select]') as HTMLSelectElement | null;
+      if (sel) {
+        const cur = Number(sel.dataset.current), tot = Number(sel.dataset.total);
+        const fill = () => {
+          if (sel.dataset.filled) return;
+          sel.dataset.filled = '1';
+          const frag = document.createDocumentFragment();
+          for (let i = 1; i <= tot; i++) {
+            const opt = document.createElement('option');
+            opt.value = `chapter-${i}`;
+            opt.textContent = `Chapter ${i}`;
+            if (i === cur) opt.selected = true;
+            frag.appendChild(opt);
+          }
+          sel.innerHTML = '';
+          sel.appendChild(frag);
+        };
+        sel.addEventListener('pointerdown', fill, { once: true });
+        sel.addEventListener('focus', fill, { once: true });
+        sel.addEventListener('change', (e: any) => { location.href = `${e.target.dataset.base}/${e.target.value}/`; });
+      }
       addEventListener('keydown', (e) => {
         if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
         if (e.key === 'ArrowLeft' && r.dataset.prev) location.href = r.dataset.prev;
         if (e.key === 'ArrowRight' && r.dataset.next) location.href = r.dataset.next;
       });
       document.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => {
-        const p = prefs(); const s = Math.min(30, Math.max(14, (p.size || 19) + Number(b.dataset.size) * 2));
+        const p = prefs(); const s = Math.min(30, Math.max(14, (p.size || 19) + Number((b as HTMLElement).dataset.size) * 2));
         document.documentElement.style.setProperty('--reader-size', s + 'px'); save({ ...p, size: s });
       }));
+      document.querySelector('[data-leading]')?.addEventListener('click', () => {
+        const steps = [1.55, 1.8, 2.1]; const p = prefs();
+        const next = steps[(steps.indexOf(Number(p.leading) || 1.8) + 1) % steps.length];
+        document.documentElement.style.setProperty('--reader-leading', String(next)); save({ ...p, leading: next });
+      });
+      document.querySelector('[data-width]')?.addEventListener('click', () => {
+        const steps = ['narrow', 'medium', 'wide']; const p = prefs();
+        const next = steps[(steps.indexOf(p.width || 'medium') + 1) % steps.length];
+        if (next === 'medium') document.documentElement.removeAttribute('data-width');
+        else document.documentElement.setAttribute('data-width', next);
+        save({ ...p, width: next });
+      });
       document.querySelector('[data-font]')?.addEventListener('click', () => {
         const p = prefs(); const f = p.font === 'sans' ? 'serif' : 'sans';
         document.documentElement.setAttribute('data-font', f); save({ ...p, font: f });

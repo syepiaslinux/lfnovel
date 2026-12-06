@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /rss.xml
 Disallow: /search/
 Disallow: /library/
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://lfnovel.pages.dev/sitemap.xml
